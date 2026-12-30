@@ -340,13 +340,9 @@ textarea::placeholder{color:#94a3bd;opacity:1}
 .btn-next:hover{opacity:.9;transform:translateY(-1px)}
 .btn-save{background:rgba(201,168,76,0.12);color:var(--gold);border:1px solid var(--border);font-size:.82rem}
 .btn-save:hover{background:rgba(201,168,76,0.22)}
-.save-wrap{display:flex;align-items:center;gap:8px}
-.saved-badge{
-  font-size:.75rem;color:#7ec87e;border:1px solid rgba(100,200,100,0.3);
-  border-radius:20px;padding:3px 10px;background:rgba(100,200,100,0.1);
-  opacity:0;transition:opacity .3s;white-space:nowrap;
-}
-.saved-badge.show{opacity:1}
+.btn-save.is-done{color:#7ec87e;border-color:rgba(100,200,100,0.3);background:rgba(100,200,100,0.1)}
+.save-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+.save-note{font-family:system-ui,sans-serif;font-size:.72rem;color:var(--muted);text-align:center}
 
 /* complete */
 #complete{display:none;text-align:center;padding:80px 20px;animation:fadeUp .6s ease}
@@ -459,7 +455,7 @@ body.light-mode .scripture{background:rgba(255,255,255,0.85);color:rgba(26,18,8,
 body.light-mode textarea{background:rgba(0,0,0,0.04);border-color:rgba(138,104,32,0.25);color:var(--cream)}
 body.light-mode textarea:focus{background:rgba(255,255,255,0.9);border-color:var(--gold)}
 body.light-mode textarea::placeholder{color:#6b604e}
-body.light-mode .saved-badge{color:#2a6b2a}
+body.light-mode .btn-save.is-done{color:#2a6b2a}
 body.light-mode .dig-toggle{background:rgba(138,104,32,0.07)}
 body.light-mode .dig-toggle:hover{background:rgba(138,104,32,0.14)}
 body.light-mode .hero-overlay{
@@ -859,7 +855,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <div></div>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(1)">Save Progress</button><span class="saved-badge" id="sb-1">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-1" aria-pressed="false" onclick="toggleDone(1)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(2)">Next Lesson →</button>
 </div>
 </div></div>
@@ -1020,7 +1016,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(1)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(2)">Save Progress</button><span class="saved-badge" id="sb-2">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-2" aria-pressed="false" onclick="toggleDone(2)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(3)">Next Lesson →</button>
 </div>
 </div></div>
@@ -1156,7 +1152,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(2)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(3)">Save Progress</button><span class="saved-badge" id="sb-3">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-3" aria-pressed="false" onclick="toggleDone(3)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(4)">Next Lesson →</button>
 </div>
 </div></div>
@@ -1276,7 +1272,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(3)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(4)">Save Progress</button><span class="saved-badge" id="sb-4">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-4" aria-pressed="false" onclick="toggleDone(4)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(5)">Next Lesson →</button>
 </div>
 </div></div>
@@ -1374,7 +1370,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(4)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(5)">Save Progress</button><span class="saved-badge" id="sb-5">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-5" aria-pressed="false" onclick="toggleDone(5)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(6)">Next Lesson →</button>
 </div>
 </div></div>
@@ -1515,7 +1511,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(5)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(6)">Save Progress</button><span class="saved-badge" id="sb-6">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-6" aria-pressed="false" onclick="toggleDone(6)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(7)">Next Lesson →</button>
 </div>
 </div></div>
@@ -1620,7 +1616,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(6)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(7)">Save Progress</button><span class="saved-badge" id="sb-7">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-7" aria-pressed="false" onclick="toggleDone(7)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(8)">Next Lesson →</button>
 </div>
 </div></div>
@@ -1753,7 +1749,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(7)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(8)">Save Progress</button><span class="saved-badge" id="sb-8">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-8" aria-pressed="false" onclick="toggleDone(8)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(9)">Next Lesson →</button>
 </div>
 </div></div>
@@ -1851,7 +1847,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(8)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(9)">Save Progress</button><span class="saved-badge" id="sb-9">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-9" aria-pressed="false" onclick="toggleDone(9)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(10)">Next Lesson →</button>
 </div>
 </div></div>
@@ -1940,7 +1936,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(9)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(10)">Save Progress</button><span class="saved-badge" id="sb-10">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-10" aria-pressed="false" onclick="toggleDone(10)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(11)">Next Lesson →</button>
 </div>
 </div></div>
@@ -2045,7 +2041,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(10)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(11)">Save Progress</button><span class="saved-badge" id="sb-11">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-11" aria-pressed="false" onclick="toggleDone(11)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(12)">Next Lesson →</button>
 </div>
 </div></div>
@@ -2135,7 +2131,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(11)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(12)">Save Progress</button><span class="saved-badge" id="sb-12">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-12" aria-pressed="false" onclick="toggleDone(12)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(13)">Next Lesson →</button>
 </div>
 </div></div>
@@ -2208,7 +2204,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(12)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(13)">Save Progress</button><span class="saved-badge" id="sb-13">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-13" aria-pressed="false" onclick="toggleDone(13)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(14)">Next Lesson →</button>
 </div>
 </div></div>
@@ -2306,7 +2302,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(13)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(14)">Save Progress</button><span class="saved-badge" id="sb-14">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-14" aria-pressed="false" onclick="toggleDone(14)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(15)">Next Lesson →</button>
 </div>
 </div></div>
@@ -2412,7 +2408,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(14)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(15)">Save Progress</button><span class="saved-badge" id="sb-15">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-15" aria-pressed="false" onclick="toggleDone(15)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="goTo(16)">Next →</button>
 </div>
 </div></div>
@@ -2523,7 +2519,7 @@ body.light-mode .hero-seeds{
 <div class="nav-row">
   <button class="btn btn-back" onclick="goTo(15)">← Back</button>
   <button class="btn btn-toc" onclick="showTOC()">☰ Contents</button>
-  <div class="save-wrap"><button class="btn btn-save" onclick="saveLesson(16)">Save Progress</button><span class="saved-badge" id="sb-16">Saved ✓</span></div>
+  <div class="save-wrap"><button class="btn btn-save" id="done-16" aria-pressed="false" onclick="toggleDone(16)">Mark Lesson Complete</button><span class="save-note">Your answers save automatically.</span></div>
   <button class="btn btn-next" onclick="showComplete()">Finish Study →</button>
 </div>
 </div></div>
@@ -2686,7 +2682,7 @@ function goHome(){
 }
 function showComplete(){ completeStudy(); }
 function completeStudy(){
-  saveLesson(16);
+  setDone(16, true);
   rememberLesson(0); // finished, so nothing to continue
   current=0;
   document.querySelectorAll('.lesson').forEach(l=>l.classList.remove('active'));
@@ -2710,22 +2706,30 @@ function loadAnswer(t){
 }
 function loadDone(){
   const saved = localStorage.getItem('jem-done');
-  if(saved) JSON.parse(saved).forEach(n=>done.add(n));
+  if(saved) done = new Set(JSON.parse(saved));
 }
 function syncFromStorage(){
   document.querySelectorAll('textarea[data-key]').forEach(loadAnswer);
   loadDone(); buildTOC(); updateProgress(); updateContinue();
 }
-function saveLesson(n){
+function setDone(n, complete){
   unsaved.forEach(saveAnswer);
   loadDone();
-  done.add(n);
+  if(complete) done.add(n); else done.delete(n);
   localStorage.setItem('jem-done', JSON.stringify([...done]));
   buildTOC(); updateProgress();
-  const b = document.getElementById('sb-'+n);
-  if(b){ b.classList.add('show'); setTimeout(()=>b.classList.remove('show'),2500); }
+}
+function toggleDone(n){
+  loadDone();
+  setDone(n, !done.has(n));
 }
 function updateProgress(){
+  LESSONS.forEach(l=>{
+    const b = document.getElementById('done-'+l.n), d = done.has(l.n);
+    b.textContent = d ? '✓ Lesson Complete' : 'Mark Lesson Complete';
+    b.classList.toggle('is-done', d);
+    b.setAttribute('aria-pressed', d);
+  });
   const pct = (done.size/TOTAL)*100;
   document.getElementById('progress-fill').style.width=pct+'%';
   document.getElementById('prog-summary').textContent=`${done.size} of ${TOTAL} lessons complete`;
