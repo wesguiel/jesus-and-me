@@ -2589,6 +2589,7 @@ function init(){
   buildTOC(); updateProgress();
   const last = parseInt(localStorage.getItem('jem-current')||'0');
   if(last>0) goToSilent(last); else showIntroSilent();
+  startLinks();
   // readers from before this button existed only have jem-current
   if(last>0 && localStorage.getItem('jem-last')===null) rememberLesson(last);
   updateContinue();
@@ -2640,8 +2641,47 @@ function showIntroSilent(){
   document.getElementById('nav-indicator').textContent='Introduction';
 }
 
+// ═══ LINKS ═══
+// Each screen has its own address (#lesson-13, #contents), so it can be shared
+// and the browser's Back button moves within the study.
+function setLink(hash){
+  if(location.hash === hash) return;
+  history.pushState({jem:1}, '', hash || location.pathname + location.search);
+}
+function showLink(){
+  const hash = location.hash.toLowerCase(), m = hash.match(/^#lesson-(\d+)$/);
+  const n = m ? parseInt(m[1]) : 0;
+  if(LESSONS.some(l=>l.n===n)){ goToSilent(n); rememberLesson(n); }
+  else if(hash==='#contents') showTOCSilent();
+  else if(hash==='#introduction') showIntroSilent();
+  else if(hash==='#finished') showCompleteSilent();
+  else return false;
+  return true;
+}
+function scrollToContent(){
+  document.getElementById('content').scrollIntoView({behavior:'instant'});
+}
+function startLinks(){
+  if(showLink()){
+    // refreshing keeps the reader's place on the page; a shared link opens at the top
+    const nav = performance.getEntriesByType('navigation')[0];
+    if(!nav || nav.type==='navigate'){
+      scrollToContent();
+      window.addEventListener('load', ()=>setTimeout(scrollToContent, 0));
+    }
+  }
+  history.replaceState({jem:1}, '');
+  window.addEventListener('popstate', e=>{
+    closeVerse();
+    if(!showLink()){ showTOCSilent(); window.scrollTo(0,0); }
+    else if(!e.state){ scrollToContent(); history.replaceState({jem:1}, ''); } // address typed or tapped
+  });
+}
+
 // ═══ HERO ═══
 function startStudy(){
+  current = 0;
+  setLink('#introduction');
   const photo = document.querySelector('.hero-photo');
   if(photo){ photo.style.animation='kenBurnsIn 1.8s ease forwards'; }
   document.querySelectorAll('.lesson').forEach(l=>l.classList.remove('active'));
@@ -2655,6 +2695,7 @@ function startStudy(){
 // ═══ NAVIGATION ═══
 function goTo(n){
   current = n;
+  setLink('#lesson-'+n);
   document.querySelectorAll('.lesson').forEach(l=>l.classList.remove('active'));
   document.getElementById('toc-section').style.display='none';
   document.getElementById('intro-section').classList.remove('active');
@@ -2668,6 +2709,7 @@ function goTo(n){
 }
 function showTOC(){
   current = 0;
+  setLink('#contents');
   document.querySelectorAll('.lesson').forEach(l=>l.classList.remove('active'));
   document.getElementById('intro-section').classList.remove('active');
   document.getElementById('toc-section').style.display='';
@@ -2677,6 +2719,7 @@ function showTOC(){
   document.getElementById('content').scrollIntoView({behavior:'smooth'});
 }
 function goHome(){
+  setLink('');
   showTOCSilent();
   window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -2684,11 +2727,16 @@ function showComplete(){ completeStudy(); }
 function completeStudy(){
   setDone(16, true);
   rememberLesson(0); // finished, so nothing to continue
+  setLink('#finished');
+  showCompleteSilent();
+  document.getElementById('content').scrollIntoView({behavior:'smooth'});
+}
+function showCompleteSilent(){
   current=0;
   document.querySelectorAll('.lesson').forEach(l=>l.classList.remove('active'));
+  document.getElementById('intro-section').classList.remove('active');
   document.getElementById('toc-section').style.display='none';
   document.getElementById('complete').classList.add('active');
-  document.getElementById('content').scrollIntoView({behavior:'smooth'});
 }
 
 // ═══ SAVE ═══
