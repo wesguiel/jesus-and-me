@@ -276,7 +276,9 @@ textarea{
   padding:12px 14px;resize:vertical;transition:border-color .2s,background .2s;line-height:1.65;
 }
 textarea:focus{outline:none;border-color:var(--gold);background:rgba(255,255,255,0.07)}
-textarea::placeholder{color:rgba(138,154,181,0.4)}
+textarea::placeholder{color:#94a3bd;opacity:1}
+/* iPhones zoom the page when a box with text under 16px is tapped */
+@media(max-width:640px),(pointer:coarse){textarea{font-size:16px}}
 
 /* memorize */
 .memorize{
@@ -342,7 +344,7 @@ textarea::placeholder{color:rgba(138,154,181,0.4)}
 .saved-badge{
   font-size:.75rem;color:#7ec87e;border:1px solid rgba(100,200,100,0.3);
   border-radius:20px;padding:3px 10px;background:rgba(100,200,100,0.1);
-  opacity:0;transition:opacity .3s;
+  opacity:0;transition:opacity .3s;white-space:nowrap;
 }
 .saved-badge.show{opacity:1}
 
@@ -456,7 +458,8 @@ body.light-mode #topnav{background:rgba(249,246,240,0.96);border-bottom-color:rg
 body.light-mode .scripture{background:rgba(255,255,255,0.85);color:rgba(26,18,8,.85)}
 body.light-mode textarea{background:rgba(0,0,0,0.04);border-color:rgba(138,104,32,0.25);color:var(--cream)}
 body.light-mode textarea:focus{background:rgba(255,255,255,0.9);border-color:var(--gold)}
-body.light-mode textarea::placeholder{color:rgba(90,80,64,0.45)}
+body.light-mode textarea::placeholder{color:#6b604e}
+body.light-mode .saved-badge{color:#2a6b2a}
 body.light-mode .dig-toggle{background:rgba(138,104,32,0.07)}
 body.light-mode .dig-toggle:hover{background:rgba(138,104,32,0.14)}
 body.light-mode .hero-overlay{
@@ -522,6 +525,9 @@ body.light-mode .hero-seeds{
     color:#111;font-family:Georgia,serif;font-size:.88rem;line-height:1.65;padding:12px 14px;
   }
   textarea.has-print-answer{display:none!important}
+  /* keep the hint pale and the text size the same on paper, for writing by hand */
+  textarea{font-size:.88rem!important}
+  textarea::placeholder,body.light-mode textarea::placeholder{color:rgba(138,154,181,0.55)}
   /* hide navigation & hero */
   #hero,#topnav,#progress-wrap,.nav-row{display:none!important}
   .dig-toggle{display:block!important;background:transparent!important;border:none!important;border-bottom:1px solid #ddd!important;color:#8a6820!important;font-weight:bold!important;padding:10px 18px!important;width:100%;text-align:left}
