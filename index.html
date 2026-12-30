@@ -71,14 +71,12 @@ body{font-family:Georgia,serif;background:var(--navy);color:var(--cream);overflo
   position:absolute;bottom:36px;left:36px;z-index:10;
   display:flex;flex-direction:column;gap:6px;
 }
-.hero-corner-link{
+.hero-corner-text{
   font-family:system-ui,sans-serif;font-size:.68rem;letter-spacing:.2em;
-  text-transform:uppercase;color:#fff;cursor:pointer;
+  text-transform:uppercase;color:#fff;
   text-shadow:0 1px 3px rgba(0,0,0,0.95),0 2px 12px rgba(0,0,0,0.9);
-  padding:5px 0;
-  transition:color .2s;display:inline-block;
+  padding:5px 0;display:inline-block;
 }
-.hero-corner-link:hover{color:#e8c97a}
 .hero-h1{
   font-size:clamp(3rem,9vw,5.8rem);color:#fff;font-weight:normal;
   letter-spacing:.07em;text-shadow:0 3px 40px rgba(0,0,0,0.9);line-height:1.08;
@@ -379,7 +377,7 @@ textarea::placeholder{color:#94a3bd;opacity:1}
   .hero-scriptures{margin-top:20px;gap:10px}
   .hero-btn{margin-top:22px}
   .hero-corner{order:3;position:static;margin-top:22px;align-items:center;gap:6px}
-  .hero-corner-link{font-size:.6rem;padding:4px 10px;letter-spacing:.14em}
+  .hero-corner-text{font-size:.6rem;padding:4px 10px;letter-spacing:.14em}
   body.light-mode .hero-scripture-ref{color:#e8c97a}
   .lesson-head,.lesson-body{padding:24px 20px}
   .seg{padding:18px 16px}
@@ -426,8 +424,10 @@ textarea::placeholder{color:#94a3bd;opacity:1}
 #verse-handle-label::before{content:'⠿';font-size:.85rem;opacity:.5}
 #verse-close{
   background:none;border:none;color:var(--muted);
-  font-size:1rem;cursor:pointer;line-height:1;
-  transition:color .2s;padding:2px 4px;flex-shrink:0;
+  font-size:1.2rem;cursor:pointer;line-height:1;
+  transition:color .2s;padding:0;flex-shrink:0;
+  /* thumb-sized tap area; the negative margin keeps the bar slim */
+  width:48px;height:44px;margin:-11px -14px -11px 4px;
 }
 #verse-close:hover{color:var(--cream)}
 #verse-body{
@@ -624,8 +624,8 @@ body.light-mode .hero-seeds{
   <div class="hero-photo"></div>
   <div class="hero-overlay"></div>
   <div class="hero-corner">
-    <span class="hero-corner-link" onclick="startStudy();setTimeout(()=>goTo(12),2200)">✦ My Life is a Lamp</span>
-    <span class="hero-corner-link" onclick="startStudy();setTimeout(()=>goTo(13),2200)">✦ My Home is a Lighthouse</span>
+    <span class="hero-corner-text">✦ My Life is a Lamp</span>
+    <span class="hero-corner-text">✦ My Home is a Lighthouse</span>
   </div>
   <div class="hero-text">
     <div class="hero-org">An Interactive Bible Study</div>
@@ -2557,7 +2557,7 @@ body.light-mode .hero-seeds{
 <div id="verse-panel">
   <div id="verse-handle">
     <span id="verse-handle-label">Scripture</span>
-    <button id="verse-close" onclick="closeVerse()" title="Close">✕</button>
+    <button id="verse-close" onclick="closeVerse()" title="Close" aria-label="Close">✕</button>
   </div>
   <div id="verse-body"></div>
 </div>
@@ -2962,6 +2962,9 @@ function initDrag(){
     panel.style.top  = Math.max(0,Math.min(maxY, cy-oy))+'px';
   }
   function endDrag(){ dragging=false; }
+
+  // tapping the ✕ should close the panel, never drag it
+  ['mousedown','touchstart'].forEach(n=>document.getElementById('verse-close').addEventListener(n, e=>e.stopPropagation(), {passive:true}));
 
   // Mouse
   handle.addEventListener('mousedown', e=>{ startDrag(e.clientX,e.clientY); e.preventDefault(); });
