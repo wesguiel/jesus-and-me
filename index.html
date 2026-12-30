@@ -505,7 +505,19 @@ body.light-mode .hero-seeds{
 .opts-menu hr{border:none;border-top:1px solid var(--border);margin:0}
 
 /* ═══ PRINT ═══ */
+.print-answer{display:none}
 @media print{
+  /* fade-ins would print as blank pages */
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  /* dark text on white paper in either colour mode */
+  body,body.light-mode{--cream:#222;--gold:#8a6820;--lgold:#5a3e10;--muted:#555}
+  /* full text of each answer replaces its box, so long answers are not cut off */
+  .print-answer{
+    display:block;white-space:pre-wrap;overflow-wrap:anywhere;
+    background:#f9f9f9;border:1px solid #ccc;border-radius:8px;
+    color:#111;font-family:Georgia,serif;font-size:.88rem;line-height:1.65;padding:12px 14px;
+  }
+  textarea.has-print-answer{display:none!important}
   /* hide navigation & hero */
   #hero,#topnav,#progress-wrap,.nav-row{display:none!important}
   .dig-toggle{display:block!important;background:transparent!important;border:none!important;border-bottom:1px solid #ddd!important;color:#8a6820!important;font-weight:bold!important;padding:10px 18px!important;width:100%;text-align:left}
@@ -2851,6 +2863,24 @@ function toggleOptsMenu(){
 document.addEventListener('click', e=>{
   if(!e.target.closest('#opts-wrap')) closeOptsMenu();
 });
+// copy each answer into plain text for paper; a text box only prints the part that shows
+function preparePrint(){
+  clearPrint();
+  document.querySelectorAll('textarea[data-key]').forEach(t=>{
+    if(!t.value.trim()) return;
+    const d=document.createElement('div');
+    d.className='print-answer';
+    d.textContent=t.value;
+    t.after(d);
+    t.classList.add('has-print-answer');
+  });
+}
+function clearPrint(){
+  document.querySelectorAll('.print-answer').forEach(d=>d.remove());
+  document.querySelectorAll('.has-print-answer').forEach(t=>t.classList.remove('has-print-answer'));
+}
+window.addEventListener('beforeprint', preparePrint);
+window.addEventListener('afterprint', clearPrint);
 function printLesson(){
   closeOptsMenu();
   if(!current){ alert('Please open a lesson first.'); return; }
