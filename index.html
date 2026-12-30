@@ -2566,13 +2566,15 @@ let current = 0;
 
 // ═══ INIT ═══
 function init(){
-  const saved = localStorage.getItem('jem-done');
-  if(saved) done = new Set(JSON.parse(saved));
+  loadDone();
   document.querySelectorAll('textarea[data-key]').forEach(t=>{
-    const v = localStorage.getItem('jem-'+t.dataset.key);
-    if(v) t.value = v;
-    t.addEventListener('input',()=>localStorage.setItem('jem-'+t.dataset.key, t.value));
+    loadAnswer(t);
+    t.addEventListener('input',()=>saveAnswer(t));
   });
+  // keep this tab in step with answers saved in another tab
+  window.addEventListener('storage', syncFromStorage);
+  window.addEventListener('pageshow', syncFromStorage);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) syncFromStorage(); });
   buildTOC(); updateProgress();
   const last = parseInt(localStorage.getItem('jem-current')||'0');
   if(last>0) goToSilent(last); else showIntroSilent();
@@ -2658,10 +2660,29 @@ function completeStudy(){
 }
 
 // ═══ SAVE ═══
+// Each answer is saved as it is typed. Never re-save every box at once:
+// an older copy open in another tab would erase newer answers.
+const unsaved = new Set();
+function saveAnswer(t){
+  try{ localStorage.setItem('jem-'+t.dataset.key, t.value); unsaved.delete(t); }
+  catch(err){ unsaved.add(t); }
+}
+function loadAnswer(t){
+  if(unsaved.has(t)) return;
+  const v = localStorage.getItem('jem-'+t.dataset.key);
+  if(v!==null && v!==t.value) t.value = v;
+}
+function loadDone(){
+  const saved = localStorage.getItem('jem-done');
+  if(saved) JSON.parse(saved).forEach(n=>done.add(n));
+}
+function syncFromStorage(){
+  document.querySelectorAll('textarea[data-key]').forEach(loadAnswer);
+  loadDone(); buildTOC(); updateProgress();
+}
 function saveLesson(n){
-  document.querySelectorAll('textarea[data-key]').forEach(t=>{
-    localStorage.setItem('jem-'+t.dataset.key, t.value);
-  });
+  unsaved.forEach(saveAnswer);
+  loadDone();
   done.add(n);
   localStorage.setItem('jem-done', JSON.stringify([...done]));
   buildTOC(); updateProgress();
