@@ -107,6 +107,10 @@ body{font-family:Georgia,serif;background:var(--navy);color:var(--cream);overflo
   text-shadow:0 1px 3px rgba(0,0,0,0.95),0 2px 14px rgba(0,0,0,0.9);
   transition:transform .2s,color .2s;
 }
+.hero-btns{display:flex;flex-direction:column;align-items:center}
+.hero-btn[hidden]{display:none}
+#continue-btn:not([hidden]) + .hero-btn{margin-top:0;padding-top:6px;font-size:.98rem}
+#continue-btn{padding-bottom:8px}
 .hero-btn:hover{transform:translateY(-2px);color:#e8c97a}
 
 /* ═══ FIXED NAV ═══ */
@@ -624,7 +628,10 @@ body.light-mode .hero-seeds{
         <div class="hero-scripture-ref">Matthew 5:14 — Jesus</div>
       </div>
     </div>
-    <button class="hero-btn" onclick="startStudy()">Begin Study ↓</button>
+    <div class="hero-btns">
+      <button class="hero-btn" id="continue-btn" onclick="continueStudy()" hidden></button>
+      <button class="hero-btn" onclick="startStudy()">Begin Study ↓</button>
+    </div>
     <div class="hero-seeds">Seeds International</div>
   </div>
 </section>
@@ -2580,6 +2587,25 @@ function init(){
   buildTOC(); updateProgress();
   const last = parseInt(localStorage.getItem('jem-current')||'0');
   if(last>0) goToSilent(last); else showIntroSilent();
+  // readers from before this button existed only have jem-current
+  if(last>0 && localStorage.getItem('jem-last')===null) rememberLesson(last);
+  updateContinue();
+}
+
+// remember the last lesson opened, so the front page can offer to continue it
+function rememberLesson(n){
+  localStorage.setItem('jem-last', n);
+  updateContinue();
+}
+function updateContinue(){
+  const n = parseInt(localStorage.getItem('jem-last')||'0');
+  const b = document.getElementById('continue-btn');
+  b.hidden = !LESSONS.some(l=>l.n===n);
+  b.textContent = b.hidden ? '' : `Continue Lesson ${n} ↓`;
+}
+function continueStudy(){
+  const n = parseInt(localStorage.getItem('jem-last')||'0');
+  if(LESSONS.some(l=>l.n===n)) goTo(n); else startStudy();
 }
 
 // silent versions used on init — no scroll
@@ -2635,6 +2661,7 @@ function goTo(n){
   if(el){ el.classList.add('active'); }
   document.getElementById('nav-indicator').textContent = `Lesson ${n} of ${TOTAL}`;
   localStorage.setItem('jem-current', n);
+  rememberLesson(n);
   document.getElementById('content').scrollIntoView({behavior:'smooth'});
 }
 function showTOC(){
@@ -2654,6 +2681,7 @@ function goHome(){
 function showComplete(){ completeStudy(); }
 function completeStudy(){
   saveLesson(16);
+  rememberLesson(0); // finished, so nothing to continue
   current=0;
   document.querySelectorAll('.lesson').forEach(l=>l.classList.remove('active'));
   document.getElementById('toc-section').style.display='none';
@@ -2680,7 +2708,7 @@ function loadDone(){
 }
 function syncFromStorage(){
   document.querySelectorAll('textarea[data-key]').forEach(loadAnswer);
-  loadDone(); buildTOC(); updateProgress();
+  loadDone(); buildTOC(); updateProgress(); updateContinue();
 }
 function saveLesson(n){
   unsaved.forEach(saveAnswer);
