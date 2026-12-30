@@ -2766,6 +2766,8 @@ function parseSingleRef(text, lastBook){
   if(m && BOOK_ABBR[m[1].toLowerCase()]){ book = m[1].toLowerCase(); rest = m[2]; }
   const abbr = BOOK_ABBR[book];
   if(!abbr) return null;
+  // a book and chapter with no verse ("Psalm 100") means the whole chapter
+  if(rest!==text && /^\d+$/.test(rest)) return { pid:`${abbr}.${rest}`, book };
   const v = rest.match(/^(\d+)[:.:](\d+)(?:-(\d+)[:.:](\d+)|-(\d+))?$/);
   if(!v) return null;
   let pid;
